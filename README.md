@@ -15,7 +15,11 @@ The Gaea demo plugin, and the template every Gaea plugin starts from. Its models
 - `demo-locate` (0.6.0), a stand-in for MES `image.locate` (a picture and a prompt in, boxes out, GPP-1 §3.3.5). It
   isn't a model and doesn't read the prompt: it boxes each shape that stands out from the picture's border colour,
   the largest first, so a host's locate path and MES's IMAGE-017 to 019 run without weights. 0.6.0 is on
-  GaeaPluginKit 0.15.0 and mlx-engine-swift 0.80.0, and needs Gaea 1.9.0.
+  GaeaPluginKit 0.15.0 and mlx-engine-swift 0.80.0, and needs Gaea 1.9.0;
+- `demo-motion` (0.7.0), a stand-in for MES `motion.capture` (a video of one person in, a VRM Animation out, GPP-1
+  §3.3.6). It isn't a model: it follows a blue shirt, the hips go where the shirt goes and the arms rise as its sleeves
+  do, so a host's motion path and MES's MOTION-001 to 012 run without weights. It uses GaeaPluginKit's `MotionCaptures`
+  as a real plugin does, and declares the engine's `motionCapture` surface, so 0.7.0 needs Gaea 1.18.0.
 
 0.6.1 changes nothing a host sees: it moves to mlx-engine-swift 0.82.1 and the fleet's mlx-swift fork 0.33.1 (upstream
 0.33.0 with the M5 attention fix, Gaea AB-D-0264), off the retired 0.32.4 fork.

@@ -222,15 +222,16 @@ struct SplitMix64 {
 
 let demo = GaeaPluginDefinition(
     id: "com.xocialize.gaea.demo",
-    version: "0.6.1",
+    version: "0.7.0",
     // 0.6.0 is on GaeaPluginKit 0.15.0 and mlx-engine-swift 0.80.0 (contract 1.65.0), which Gaea decodes from 1.9.0;
     // its locate stand-in is served from 1.9.0 too, the first Gaea on media-engine-spec 0.15.0. 0.6.1 is on mlx-engine-swift
-    // 0.82.1 (contract 1.66.0, which adds only imageLocate, a capability no demo model declares).
-    minGaea: "1.9.0",
+    // 0.82.1 (contract 1.66.0, which adds only imageLocate, a capability no demo model declares). 0.7.0 is on GaeaPluginKit
+    // 0.17.0 and mlx-engine-swift 0.88.0 (contract 1.72.0), for its motion stand-in: Gaea serves and decodes it from 1.18.0.
+    minGaea: "1.18.0",
     team: "CFZS6RXUCP",
     repo: "https://github.com/xocialize-code/gaea-plugin-demo",
     title: "Gaea demo worker",
-    summary: "A GPU matmul loop that proves the plugin path end to end (download, verify, launch, run, cancel), a GPU gradient for image.generate, a masked two-stem split for audio.separate, boxes around shapes for image.locate, and a tuft on a body's head for mesh.generate_part.",
+    summary: "A GPU matmul loop that proves the plugin path end to end (download, verify, launch, run, cancel), a GPU gradient for image.generate, a masked two-stem split for audio.separate, boxes around shapes for image.locate, a tuft on a body's head for mesh.generate_part, and the way of a blue shirt for motion.capture.",
     license: "Apache-2.0",
     executable: "gaea-demo-worker",
     models: [
@@ -249,6 +250,9 @@ let demo = GaeaPluginDefinition(
         .custom(id: "demo-locate", title: "Demo locate (image.locate smoke test)", manifest: locateManifest,
                 lanes: [LaneDefinition(id: "fp32", default: true, configuration: Bundled())],
                 make: { LocateModel() }),
+        .custom(id: "demo-motion", title: "Demo motion (motion.capture smoke test)", manifest: motionManifest,
+                lanes: [LaneDefinition(id: "fp32", default: true, configuration: Bundled())],
+                make: { MotionModel() }),
     ],
     offers: [
         PluginManifest.Offer(
@@ -298,6 +302,16 @@ let demo = GaeaPluginDefinition(
                 "notes": "Not a model, and it doesn't read the prompt: it boxes each shape that stands out from the picture's border colour, the largest first. It checks a host's locate path.",
                 "supports": ["seed": false],
                 "limits": ["max_count": .int(Int64(locateMaxBoxes))],
+            ]),
+        PluginManifest.Offer(
+            operation: MotionCaptures.operation, profile: MotionCaptures.profile,
+            model: [
+                "id": "demo-motion", "title": "Demo motion",
+                "license": ["spdx": "Apache-2.0", "commercial_use": true, "terms_url": "https://www.apache.org/licenses/LICENSE-2.0"],
+                "memory_class": "small", "speed_class": "fast", "quality_tiers": ["draft", "standard", "best"],
+                "notes": "Not a model: it follows a blue shirt, and the arms rise as its sleeves do. It checks a host's motion path.",
+                "supports": MotionCaptures.supports(motionControls),
+                "limits": MotionCaptures.limits(motionControls),
             ]),
     ],
     helpers: [
